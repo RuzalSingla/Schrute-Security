@@ -1,7 +1,7 @@
 # Schrute Security
 https://schrute-security.vercel.app/
 
-Schrute Security is a Dunder Mifflin inspired cybersecurity learning app. It includes five feature areas, local simulations, browser-only AES-GCM tools, and a Global Threat Watch backed by the CISA Known Exploited Vulnerabilities catalog. Classroom scenarios remain clearly labeled as fictional demo data.
+Schrute Security is an Office-inspired cybersecurity learning and intelligence app. It brings public threat data and practical security training together, with an early dependency-scanning MVP for npm projects. Threat reports are identified as public claims, and classroom scenarios remain clearly labeled as fictional demo data.
 
 ## Screenshots
 
@@ -43,12 +43,19 @@ POST /api/ingestion/sync is protected by the server-only INGESTION_SECRET; it re
 
 ## Features
 
-- / — story-led homepage and department directory.
-- /threat-watch — country-level ransomware-claim map and searchable victim feed, with a separate searchable CISA KEV catalog.
-- /threat-intelligence — learning modules, quiz, and browsable daily tips.
-- /attack-simulator — local phishing, password, interception, tampering, and malware-awareness scenarios.
-- /encryption-lab — classical ciphers, SHA-256, and browser-local AES-GCM text/file encryption.
-- /defense-center — interactive checklists and knowledge assessment.
+- `/` — Office-themed homepage, product directory, and overview of the scanner MVP.
+- `/threat-watch` — country-level map of reported ransomware victim claims, searchable claim feed, and a separate CISA KEV catalog. Ransomware entries are public claims, not independently confirmed breaches.
+- `/threat-intelligence` — Office-themed security training archive with learning modules, quizzes, and security tips.
+- `/defense-center` — practical security checklist and knowledge assessment. Progress is kept in the current page session.
+- `/dependency-scanner` — early npm dependency scanner. Accepts `package.json`, an optional `package-lock.json`, or manually entered exact `name@version` entries. It queries OSV and checks matching CVEs against the CISA Known Exploited Vulnerabilities catalog.
+
+### Dependency scanner: current scope
+
+The scanner extracts direct manifest dependencies or resolved npm package versions from lockfiles, including nested packages. It sends package names, the npm ecosystem, and resolved versions (when available) to the server-side scan endpoint. Raw project files are not sent to OSV. OSV advisories are enriched with severity, CVE aliases, affected package summary, and fixed-version information when present in the advisory. The server correlates CVE aliases with CISA KEV and highlights known-exploited findings first. Results link to the OSV advisory, CVE record, and CISA remediation instructions where available.
+
+This is a point-in-time lookup against public data, not a guarantee that software is secure, a software composition analysis certification, or a substitute for checking the project’s actual installed dependency tree. A `package-lock.json` improves accuracy by resolving exact and transitive versions. Manifest ranges such as `^4.17.0` cannot establish which version is installed, so matches are labeled for version verification. The first version caps input at 500 unique packages, JSON payloads at 5 MB, and displayed advisory details at 160 records. OSV or CISA outages are reported rather than treated as a clean scan.
+
+Not implemented yet: project accounts, persisted scan history, continuous monitoring, dependency graph visualization, other package ecosystems, NVD enrichment, CI/CD integration, or team features. These are roadmap items rather than available functionality.
 
 Map tiles use OpenFreeMap's Liberty style by default. Keep map attribution visible and review the provider's current [usage terms](https://openfreemap.org/).
 
